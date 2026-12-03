@@ -61,3 +61,42 @@ When('recarrega a página de filmes', async ({ moviesPage }) => {
 Then('deve visualizar o filme com o título exato {string}', async ({ moviesPage }, titulo: string) => {
   await moviesPage.validarTituloFilme(titulo);
 });
+
+Given('um filme foi cadastrado para exclusão', async ({ moviesPage, contextoFilmes }) => {
+  const filme = createValidMovieData();
+  contextoFilmes.filme = filme;
+  await moviesPage.clicarVerFilme();
+  await moviesPage.preencherDadosDoFilme(filme);
+  await moviesPage.salvarFilme();
+  await moviesPage.validarTituloFilme(filme.title);
+});
+
+When('o usuário solicita a exclusão desse filme', async ({ moviesPage, contextoFilmes }) => {
+  if (!contextoFilmes.filme) throw new Error('Filme para exclusão não preparado.');
+  await moviesPage.clicarExcluir(contextoFilmes.filme.title);
+});
+
+When('confirma a exclusão', async ({ moviesPage }) => {
+  await moviesPage.confirmarExclusao();
+});
+
+Then('o filme excluído não deve aparecer na listagem', async ({ moviesPage, contextoFilmes }) => {
+  if (!contextoFilmes.filme) throw new Error('Filme para exclusão não preparado.');
+  await moviesPage.validarFilmeExcluido(contextoFilmes.filme.title);
+});
+
+When('clica no botão "+ Novo filme"', async ({ moviesPage }) => {
+  await moviesPage.adicionarNovoFilme();
+});
+
+When('informa os dados válidos do filme cadastrado', async ({ moviesPage, contextoFilmes }) => {
+  const filme = createValidMovieData();
+
+  contextoFilmes.filme = filme;
+
+  await moviesPage.informaDados(filme);
+});
+
+Then('deve visualizar {string} no campo "Título"', async ({ moviesPage }, mensagem: string) => {
+  await moviesPage.validarErroTitulo(mensagem);
+});

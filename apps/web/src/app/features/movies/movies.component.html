@@ -74,11 +74,11 @@
           </div>
           <div class="movie-body">
             <div class="movie-title">
-              <h2>{{ movie.title }}</h2>
+              <h2 [attr.title]="movie.title">{{ movie.title }}</h2>
               <span>★ {{ movie.rating }}</span>
             </div>
             <p>{{ movie.year }} · {{ movie.genre }}</p>
-            <small>{{ movie.synopsis }}</small>
+            <small [attr.title]="movie.synopsis">{{ movie.synopsis }}</small>
             @if (canManage()) {
               <div class="row-actions">
                 <button
@@ -90,7 +90,7 @@
                 ><button
                   class="delete"
                   type="button"
-                  (click)="remove(movie)"
+                  (click)="openDeleteDialog(movie, deleteDialog)"
                   [attr.data-testid]="'delete-movie-' + movie.id"
                 >
                   Excluir
@@ -104,6 +104,45 @@
       }
     </div>
   </section>
+  <dialog
+    #deleteDialog
+    class="modal movie-delete-dialog"
+    aria-labelledby="movie-delete-title"
+    aria-describedby="movie-delete-description"
+    data-testid="delete-movie-dialog"
+    (cancel)="deleting() && $event.preventDefault()"
+  >
+    <header>
+      <h2 id="movie-delete-title">Excluir filme</h2>
+    </header>
+    <div class="movie-delete-body">
+      <p id="movie-delete-description">Deseja excluir <strong>{{ movieToDelete()?.title }}</strong>?</p>
+      @if (deleteError()) {
+        <p class="form-error" role="alert">{{ deleteError() }}</p>
+      }
+    </div>
+    <footer>
+      <button
+        class="secondary-btn"
+        type="button"
+        data-testid="cancel-delete-movie"
+        [disabled]="deleting()"
+        (click)="deleteDialog.close()"
+        autofocus
+      >
+        Cancelar
+      </button>
+      <button
+        class="primary-btn coral-btn"
+        type="button"
+        data-testid="confirm-delete-movie"
+        [disabled]="deleting()"
+        (click)="confirmDelete(deleteDialog)"
+      >
+        {{ deleting() ? 'Excluindo...' : 'Excluir filme' }}
+      </button>
+    </footer>
+  </dialog>
   @if (modalOpen()) {
     <div class="modal-backdrop" (click)="close()">
       <section

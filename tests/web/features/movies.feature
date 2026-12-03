@@ -29,3 +29,23 @@ Feature: Filmes Web
         And clica no botão "Salvar filme"
         And recarrega a página de filmes
         Then deve visualizar o filme com o título exato "Interestelar - Edição Especial"
+
+    @CT_WEB_MOVIES_004 @positive
+    Scenario: CT-WEB-MOVIES-004 - Excluir um filme cadastrado
+        Given que o usuário está autenticado no sistema
+        And o usuário acessa a página de filmes
+        And um filme foi cadastrado para exclusão
+        When o usuário solicita a exclusão desse filme
+        And confirma a exclusão
+        Then o filme excluído não deve aparecer na listagem
+
+
+    @CT_WEB_MOVIES_005 @negative
+    Scenario: CT-WEB-MOVIES-005 - Impedir o cadastro de filme com título de um caractere
+        Given que o usuário está autenticado no sistema
+        And o usuário acessa a página de filmes
+        When clica no botão "+ Novo filme"
+        And informa os dados válidos do filme cadastrado
+        And altera o título para "I"
+        And clica no botão "Salvar filme"
+        Then deve visualizar "Informe pelo menos 2 caracteres." no campo "Título"

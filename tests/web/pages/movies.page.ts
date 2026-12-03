@@ -84,4 +84,44 @@ export class MoviesPage {
     await this.salvarFilme();
     await expect(cartao.getByRole('heading')).toHaveText(tituloOriginal);
   }
+
+  async validarFilme(titulo: string): Promise<void> {
+    await expect(this.cartaoDoFilme(titulo)).toBeVisible();
+  }
+
+  async clicarExcluir(titulo: string): Promise<void> {
+    const cartao = this.cartaoDoFilme(titulo);
+
+    await cartao.getByRole('button', { name: 'Excluir' }).click();
+  }
+
+  async confirmarExclusao(): Promise<void> {
+    await this.page.getByTestId('confirm-delete-movie').click();
+  }
+
+  async validarFilmeExcluido(titulo: string): Promise<void> {
+    await expect(this.cartaoDoFilme(titulo)).toHaveCount(0);
+  }
+
+  async adicionarNovoFilme(): Promise<void> {
+    await this.page.getByTestId('create-movie').click();
+  }
+
+  async informaDados(filme: MovieTestData): Promise<void> {
+    await this.page.getByTestId('movie-title').fill(filme.title);
+
+    await this.page.getByTestId('movie-genre').selectOption(filme.genre);
+
+    await this.page.getByTestId('movie-year').fill(filme.year);
+
+    await this.page.getByTestId('movie-rating').fill(filme.rating);
+
+    await this.page.getByTestId('movie-synopsis').fill(filme.synopsis);
+  }
+
+  async validarErroTitulo(mensagem: string): Promise<void> {
+    const erro = this.page.getByTestId('movie-title-error');
+    await expect(erro).toBeVisible();
+    await expect(erro).toHaveText(mensagem);
+  }
 }

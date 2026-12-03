@@ -20,6 +20,9 @@ export class MoviesComponent {
   readonly message = signal('');
   readonly imagePreview = signal('');
   readonly saving = signal(false);
+  readonly movieToDelete = signal<Movie | null>(null);
+  readonly deleting = signal(false);
+  readonly deleteError = signal('');
   private selectedImage: File | undefined;
   private modalTrigger: HTMLElement | null = null;
   readonly genres = computed(() =>
@@ -137,12 +140,22 @@ export class MoviesComponent {
       this.saving.set(false);
     }
   }
-  async remove(movie: Movie): Promise<void> {
-    if (!confirm(`Excluir o filme ${movie.title}?`)) return;
+  openDeleteDialog(movie: Movie, dialog: HTMLDialogElement): void {
+    this.movieToDelete.set(movie);
+    this.deleteError.set('');
+    dialog.showModal();
+  }
+  async confirmDelete(dialog: HTMLDialogElement): Promise<void> {
+    const movie = this.movieToDelete();
+    if (!movie || this.deleting()) return;
+    this.deleting.set(true);
     try {
       await this.data.deleteMovie(movie.id);
-    } catch {
-      // O serviço expõe o erro na própria página para permitir nova tentativa.
+      dialog.close();
+    } catch (error) {
+      this.deleteError.set(error instanceof Error ? error.message : 'Não foi possível excluir o filme.');
+    } finally {
+      this.deleting.set(false);
     }
   }
   async toggleFavorite(movie: Movie): Promise<void> {
