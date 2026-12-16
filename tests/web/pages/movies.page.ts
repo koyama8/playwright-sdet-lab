@@ -124,4 +124,33 @@ export class MoviesPage {
     await expect(erro).toBeVisible();
     await expect(erro).toHaveText(mensagem);
   }
+
+  async buscarFilme(titulo: string): Promise<void> {
+    const campoBusca = this.page.getByTestId('movies-search');
+
+    await campoBusca.fill(titulo);
+  }
+
+  async validarCadastroFilmeBusca(titulo: string): Promise<void> {
+    const cartoes = this.page.locator('[data-testid^="movie-card-"]');
+
+    await expect(cartoes).toHaveCount(1);
+    await this.validarTituloFilme(titulo);
+  }
+
+  async filtrarFilmesPorGenero(genero: string): Promise<void> {
+    await this.page.getByTestId('movies-genre-filter').selectOption({ label: genero });
+  }
+
+  async validarFilmesPorGenero(genero: string): Promise<void> {
+    const detalhes = this.page.locator('[data-testid^="movie-card-"] .movie-body > p');
+
+    await expect(detalhes.first()).toBeVisible();
+    const quantidade = await detalhes.count();
+
+    for (let indice = 0; indice < quantidade; indice++) {
+      const texto = await detalhes.nth(indice).innerText();
+      expect(texto.split('·')[1]?.trim()).toBe(genero);
+    }
+  }
 }

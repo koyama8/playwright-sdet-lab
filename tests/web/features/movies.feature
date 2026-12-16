@@ -49,3 +49,19 @@ Feature: Filmes Web
         And altera o título para "I"
         And clica no botão "Salvar filme"
         Then deve visualizar "Informe pelo menos 2 caracteres." no campo "Título"
+
+
+    @CT_WEB_MOVIES_006 @positive
+    Scenario: CT-WEB-MOVIES-006 - Buscar filme pelo título
+        Given que o usuário está autenticado no sistema
+        And o usuário acessa a página de filmes
+        And o filme "Forrest Gump" está cadastrado no catálogo
+        When o usuário busca pelo título "Forrest Gump"
+        Then deve visualizar somente o filme "Forrest Gump" na listagem
+
+    @CT_WEB_MOVIES_007 @positive
+    Scenario: CT-WEB-MOVIES-007 - Filtrar filmes por gênero
+        Given que o usuário está autenticado no sistema
+        And o usuário acessa a página de filmes
+        When o usuário filtra os filmes pelo gênero "Drama"
+        Then deve visualizar apenas filmes do gênero "Drama" na listagem

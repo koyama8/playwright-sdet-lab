@@ -100,3 +100,19 @@ When('informa os dados válidos do filme cadastrado', async ({ moviesPage, conte
 Then('deve visualizar {string} no campo "Título"', async ({ moviesPage }, mensagem: string) => {
   await moviesPage.validarErroTitulo(mensagem);
 });
+
+When('o usuário busca pelo título {string}', async ({ moviesPage }, titulo: string) => {
+  await moviesPage.buscarFilme(titulo);
+});
+
+Then('deve visualizar somente o filme {string} na listagem', async ({ moviesPage }, titulo: string) => {
+  await moviesPage.validarCadastroFilmeBusca(titulo);
+});
+
+When('o usuário filtra os filmes pelo gênero {string}', async ({ moviesPage }, genero: string) => {
+  await moviesPage.filtrarFilmesPorGenero(genero);
+});
+
+Then('deve visualizar apenas filmes do gênero {string} na listagem', async ({ moviesPage }, genero: string) => {
+  await moviesPage.validarFilmesPorGenero(genero);
+});
